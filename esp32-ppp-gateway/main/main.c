@@ -19,6 +19,9 @@
 #include "freertos/semphr.h"
 #include "freertos/task.h"
 #include "lwip/inet.h"
+#include "lwip/lwip_napt.h"
+#include "lwip/prot/ip.h"
+#include "lwip/tcpip.h"
 #include "nvs_flash.h"
 #include "oled_ssd1306.h"
 #include "sdkconfig.h"
@@ -210,6 +213,26 @@ static void apply_wifi_config(const gw_config_t *new_cfg)
     esp_wifi_connect();
 }
 
+static void setup_napt_portmaps(void)
+{
+#if IP_NAPT && IP_NAPT_PORTMAP
+    if (!atomic_load(&s_napt_on) || s_sta_ip.addr == 0) {
+        return;
+    }
+    esp_ip4_addr_t peer_ip = {0};
+    esp_netif_str_to_ip4(CONFIG_GW_PPP_CLIENT_IP, &peer_ip);
+
+    LOCK_TCPIP_CORE();
+    ip_portmap_add(IP_PROTO_TCP, s_sta_ip.addr, 8080, peer_ip.addr, 80);   /* HTTP file server */
+    ip_portmap_add(IP_PROTO_TCP, s_sta_ip.addr, 2222, peer_ip.addr, 22);   /* SSH */
+    ip_portmap_add(IP_PROTO_TCP, s_sta_ip.addr, 2323, peer_ip.addr, 23);   /* Telnet */
+    UNLOCK_TCPIP_CORE();
+
+    ESP_LOGI(TAG, "NAPT portmap active: " IPSTR ":8080->:80, :2222->:22, :2323->:23",
+             IP2STR(&s_sta_ip));
+#endif
+}
+
 static void on_ip_event(void *arg, esp_event_base_t base, int32_t id, void *data)
 {
     if (id == IP_EVENT_STA_GOT_IP) {
@@ -229,6 +252,7 @@ static void on_ip_event(void *arg, esp_event_base_t base, int32_t id, void *data
         if (!atomic_load(&s_ppp_up) && s_ppp_netif) {
             configure_ppp_server_params();
         }
+        setup_napt_portmaps();
     } else if (id == IP_EVENT_PPP_GOT_IP) {
         ip_event_got_ip_t *event = (ip_event_got_ip_t *)data;
         atomic_store(&s_ppp_up, true);
@@ -245,6 +269,7 @@ static void on_ip_event(void *arg, esp_event_base_t base, int32_t id, void *data
             atomic_store(&s_napt_on, true);
             ESP_LOGI(TAG, "NAPT enabled on PPP interface (default_netif=%p, sta=%p, ppp=%p)",
                      esp_netif_get_default_netif(), s_sta_netif, s_ppp_netif);
+            setup_napt_portmaps();
         } else {
             ESP_LOGE(TAG, "esp_netif_napt_enable failed: %s", esp_err_to_name(err));
         }
