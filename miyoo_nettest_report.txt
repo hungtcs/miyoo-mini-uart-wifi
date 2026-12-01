@@ -1,0 +1,71 @@
+=== Miyoo Mini NetTest Report ===
+Fri Mar 14 01:21:45 Universal 2025
+Linux (none) 4.9.84 #847 SMP PREEMPT Tue Apr 19 08:28:00 CST 2022 armv7l GNU/Linux
+
+=== 1. Loading kernel modules ===
+insmod crc-ccitt.ko ... OK
+insmod slhc.ko ... OK
+insmod ppp_generic.ko ... OK
+insmod ppp_async.ko ... OK
+insmod slip.ko ... OK
+insmod tun.ko ... OK
+
+=== 2. lsmod check ===
+tun 13120 0 [permanent], Live 0xbfc74000
+slip 6340 0 [permanent], Live 0xbfc6f000 (O)
+ppp_async 4480 0 [permanent], Live 0xbfc6a000 (O)
+ppp_generic 13260 1 ppp_async,[permanent], Live 0xbfc63000 (O)
+slhc 2816 2 slip,ppp_generic, Live 0xbfc61000 (O)
+crc_ccitt 1152 1 ppp_async, Live 0xbfc5f000 (O)
+
+=== 3. Device nodes check ===
+ls: /dev/net/tun: No such file or directory
+crw-rw----    1 root     root      108,   0 Mar 14 01:21 /dev/ppp
+
+=== 4. Static pppd check ===
+pppd version 2.4.9
+
+=== 5. Unloading test modules ===
+rmmod tun: OK
+rmmod slip: OK
+rmmod ppp_async: OK
+rmmod ppp_generic: OK
+rmmod slhc: OK
+rmmod crc_ccitt: OK
+
+=== 6. dmesg tail ===
+[1;31m[MI ERR ]: mi_alsa_device_hw_params[600]: s32Ret 0xa0052009
+[0m
+mi_alsa_pcm_hardware_params card0 dev0 dir0 hw params Failed
+client [931] connected, module:ao
+[_MI_AO_Init:1193] Ao module is already init.
+[1;31m[MI ERR ]: MI_AO_IMPL_SetPubAttr[1827]: Dev0 has been already enbale device!!!
+[0m
+[MI_AO_IMPL_SendFrame:2650] Strat pcm out success!!!
+[1;36m
+sstar_fb_release fb:0 user=1,par->ref_count=5
+[0m
+[1;36m
+sstar_fb_release fb:0 user=1,par->ref_count=4
+[0m
+[1;31m[MI ERR ]: MI_SYS_IMPL_Exit[3708]: gSysInitCount:2
+[0m
+client [931] disconnected, module:ao
+client [931] disconnected, module:gfx
+client [931] disconnected, module:sys
+client [1047] connected, module:sys
+[1;36m
+sstar_fb_release fb:0 user=1,par->ref_count=4
+[0m
+client [1047] disconnected, module:sys
+client [1146] connected, module:sys
+[1;36m
+sstar_fb_release fb:0 user=1,par->ref_count=4
+[0m
+client [1146] disconnected, module:sys
+PPP generic driver version 2.4.2
+SLIP: version 0.8.4-NET3.019-NEWTTY (dynamic channels, max=256).
+CSLIP: code copyright 1989 Regents of the University of California.
+SLIP linefill/keepalive option.
+tun: Universal TUN/TAP device driver, 1.6
+tun: (C) 1999-2004 Max Krasnyansky <maxk@qualcomm.com>

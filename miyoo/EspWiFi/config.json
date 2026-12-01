@@ -1,0 +1,6 @@
+{
+  "label": "ESP Wi-Fi",
+  "icon": "",
+  "launch": "launch.sh",
+  "description": "Toggle ESP32-C3 UART PPPoS Wi-Fi connection"
+}

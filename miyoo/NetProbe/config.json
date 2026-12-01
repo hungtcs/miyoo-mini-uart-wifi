@@ -1,0 +1,6 @@
+{
+  "label": "NetProbe",
+  "icon": "",
+  "launch": "launch.sh",
+  "description": "Collect kernel, modules, UART and network info for ESP32 WiFi mod"
+}

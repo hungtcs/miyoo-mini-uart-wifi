@@ -1,0 +1,18 @@
+#!/bin/sh
+# Called by pppd when IPCP comes up (args: iface tty speed local remote ipparam)
+DNS1="${DNS1:-223.5.5.5}"
+DNS2="${DNS2:-8.8.8.8}"
+
+{
+  echo "nameserver $DNS1"
+  [ -n "$DNS2" ] && [ "$DNS2" != "$DNS1" ] && echo "nameserver $DNS2"
+} > /tmp/espwifi_resolv.conf
+
+# On Miyoo Mini rootfs is read-only squashfs; bind-mount /tmp/espwifi_resolv.conf if needed
+if [ -w /etc/resolv.conf ] 2>/dev/null; then
+  cp /tmp/espwifi_resolv.conf /etc/resolv.conf
+else
+  if ! grep -q "espwifi_resolv.conf" /proc/mounts 2>/dev/null; then
+    mount --bind /tmp/espwifi_resolv.conf /etc/resolv.conf 2>/dev/null || true
+  fi
+fi

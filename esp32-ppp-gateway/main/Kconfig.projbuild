@@ -1,0 +1,54 @@
+menu "Miyoo PPP Gateway Configuration"
+
+    config GW_WIFI_SSID
+        string "Wi-Fi SSID"
+        default "YourWiFiSSID"
+        help
+            SSID of the Wi-Fi access point to connect to.
+
+    config GW_WIFI_PASSWORD
+        string "Wi-Fi Password"
+        default "YourWiFiPassword"
+        help
+            WPA2/WPA3 password of the Wi-Fi access point.
+
+    config GW_PPP_UART_BAUD
+        int "PPP UART Baud Rate"
+        default 921600
+        range 9600 2000000
+        help
+            UART1 baud rate for PPPoS link to Miyoo Mini (default 921600; configurable in Web portal).
+
+    config GW_PPP_TX_GPIO
+        int "PPP UART TX GPIO"
+        default 3
+        range 0 21
+        help
+            ESP32-C3 UART1 TX GPIO (connect to Miyoo Mini RXD). GPIO3 avoids ROM boot log on TXD0.
+
+    config GW_PPP_RX_GPIO
+        int "PPP UART RX GPIO"
+        default 4
+        range 0 21
+        help
+            ESP32-C3 UART1 RX GPIO (connect to Miyoo Mini TXD).
+
+    config GW_PPP_SERVER_IP
+        string "PPP Server IP (ESP32-C3)"
+        default "192.168.77.1"
+        help
+            Local IPv4 address of the ESP32-C3 PPP interface.
+
+    config GW_PPP_CLIENT_IP
+        string "PPP Client IP (Miyoo Mini)"
+        default "192.168.77.2"
+        help
+            IPv4 address assigned to Miyoo Mini via IPCP.
+
+    config GW_PPP_FALLBACK_DNS
+        string "Fallback DNS Server"
+        default "223.5.5.5"
+        help
+            DNS server provided to PPP peer if Wi-Fi STA DNS is not yet available.
+
+endmenu

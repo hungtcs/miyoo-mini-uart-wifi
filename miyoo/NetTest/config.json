@@ -1,0 +1,6 @@
+{
+  "label": "NetTest",
+  "icon": "",
+  "launch": "launch.sh",
+  "description": "Verify PPP/SLIP/TUN kernel modules and static pppd on Miyoo Mini"
+}
