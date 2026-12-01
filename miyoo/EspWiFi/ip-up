@@ -6,13 +6,18 @@ DNS2="${DNS2:-8.8.8.8}"
 {
   echo "nameserver $DNS1"
   [ -n "$DNS2" ] && [ "$DNS2" != "$DNS1" ] && echo "nameserver $DNS2"
-} > /tmp/espwifi_resolv.conf
+} > /tmp/resolv.conf
 
-# On Miyoo Mini rootfs is read-only squashfs; bind-mount /tmp/espwifi_resolv.conf if needed
+# Also copy to /tmp/espwifi_resolv.conf
+cp /tmp/resolv.conf /tmp/espwifi_resolv.conf 2>/dev/null || true
+
+# Try direct write first (works if /etc/resolv.conf is a symlink to /tmp/resolv.conf or writable)
 if [ -w /etc/resolv.conf ] 2>/dev/null; then
-  cp /tmp/espwifi_resolv.conf /etc/resolv.conf
+  cp /tmp/resolv.conf /etc/resolv.conf 2>/dev/null || true
 else
-  if ! grep -q "espwifi_resolv.conf" /proc/mounts 2>/dev/null; then
-    mount --bind /tmp/espwifi_resolv.conf /etc/resolv.conf 2>/dev/null || true
+  # BusyBox mount prefers "-o bind" over "--bind"
+  if ! grep -q "resolv.conf" /proc/mounts 2>/dev/null; then
+    mount -o bind /tmp/resolv.conf /etc/resolv.conf 2>/dev/null || \
+    mount --bind /tmp/resolv.conf /etc/resolv.conf 2>/dev/null || true
   fi
 fi

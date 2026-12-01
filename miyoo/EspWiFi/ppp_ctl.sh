@@ -76,9 +76,17 @@ start_ppp() {
   while [ "$i" -lt 8 ]; do
     if ifconfig ppp0 2>/dev/null | grep -q "inet addr:"; then
       pidof pppd > "$PID_FILE" 2>/dev/null || true
-      if [ ! -s /tmp/espwifi_resolv.conf ]; then
-        echo "nameserver $FALLBACK_DNS" > /tmp/espwifi_resolv.conf
-        mount --bind /tmp/espwifi_resolv.conf /etc/resolv.conf 2>/dev/null || true
+      if [ ! -s /tmp/resolv.conf ]; then
+        {
+          echo "nameserver $FALLBACK_DNS"
+          echo "nameserver 8.8.8.8"
+        } > /tmp/resolv.conf
+      fi
+      if [ -w /etc/resolv.conf ] 2>/dev/null; then
+        cp /tmp/resolv.conf /etc/resolv.conf 2>/dev/null || true
+      else
+        mount -o bind /tmp/resolv.conf /etc/resolv.conf 2>/dev/null || \
+        mount --bind /tmp/resolv.conf /etc/resolv.conf 2>/dev/null || true
       fi
       exit 0
     fi
