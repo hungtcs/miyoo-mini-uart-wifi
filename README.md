@@ -82,4 +82,4 @@ curl -fL -o miyoo-build/downloads/ppp-2.4.9.tar.gz \
 - [x] Miyoo Mini 实机验证 `insmod` 与 `pppd` 100% 通过（[miyoo_nettest_report.txt](miyoo_nettest_report.txt)）
 - [x] 搭建 ESP32-C3 PPPoS Server + NAPT + OLED + AP 网页配网固件并完成 PC `pppd` 公网 ICMP/TCP/HTTP 实测
 - [x] 打包 OnionOS 一键联网/断开 App（[miyoo/EspWiFi/](miyoo/EspWiFi/)）
-- [ ] Miyoo Mini 主板 UART 焊线与 ESP32-C3 实机合体联调
+- [x] Miyoo Mini 主板 UART 焊线与 ESP32-C3 实机合体联调（实机 `ping 8.8.8.8` 公网验证通过）
